@@ -1,0 +1,17 @@
+plan/
+
+# binaries
+/bin/
+*.exe
+throttle
+
+# test and coverage
+*.out
+*.test
+
+# editor
+.vscode/
+.idea/
+
+# env files
+.env
