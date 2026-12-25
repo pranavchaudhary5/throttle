@@ -17,6 +17,9 @@ type Bucket struct {
 
 // constructor
 func New(capacity, refillRate float64, now time.Time) *Bucket {
+	if capacity <= 0 || refillRate <= 0 {
+		panic("capacity and refillRate must be greater than 0")
+	}
 	return &Bucket{
 		capacity:   capacity,
 		refillRate: refillRate,

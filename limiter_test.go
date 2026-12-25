@@ -1,6 +1,8 @@
 package throttle
 
 import (
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -33,5 +35,38 @@ func TestCleanupRemovesIdleBuckets(t *testing.T) {
 	}
 	if _, ok := l.buckets["priya"]; !ok {
 		t.Fatal("priya should still be there")
+	}
+}
+
+func TestNewKeyGetsFullBucket(t *testing.T) {
+	now := time.Now()
+	l := NewLimiter(5, 1)
+
+	ok, remaining, _ := l.Allow("ravi", now, 1)
+	if !ok || remaining != 4 {
+		t.Fatalf("got ok=%v remaining=%v, want true and 4", ok, remaining)
+	}
+}
+
+func TestLimiterConcurrent(t *testing.T) {
+	now := time.Now()
+	l := NewLimiter(10, 1)
+
+	var wg sync.WaitGroup
+	var allowed atomic.Int64
+
+	for i := 0; i < 100; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if ok, _, _ := l.Allow("ravi", now, 1); ok {
+				allowed.Add(1)
+			}
+		}()
+	}
+	wg.Wait()
+
+	if got := allowed.Load(); got != 10 {
+		t.Fatalf("allowed %d, want 10", got)
 	}
 }

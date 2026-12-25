@@ -17,6 +17,9 @@ type Limiter struct {
 
 // constructor
 func NewLimiter(capacity, refillRate float64) *Limiter {
+	if capacity <= 0 || refillRate <= 0 {
+		panic("capacity and refillRate must be greater than 0")
+	}
 	return &Limiter{
 		buckets:    make(map[string]*algos.Bucket),
 		capacity:   capacity,
