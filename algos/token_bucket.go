@@ -51,3 +51,10 @@ func (b *Bucket) Allow(now time.Time, cost float64) (bool, float64, time.Duratio
 	wait := (cost - b.tokens) / b.refillRate
 	return false, b.tokens, time.Duration(wait * float64(time.Second))
 }
+
+// method to return last refill for idle cleanup
+func (b *Bucket) LastUsed() time.Time {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.lastRefill
+}

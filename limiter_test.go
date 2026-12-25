@@ -18,3 +18,20 @@ func TestKeysAreIndependent(t *testing.T) {
 		t.Fatal("priya should be allowed")
 	}
 }
+
+func TestCleanupRemovesIdleBuckets(t *testing.T) {
+	start := time.Now()
+	l := NewLimiter(5, 1)
+
+	l.Allow("ravi", start, 1)
+	l.Allow("priya", start.Add(9*time.Minute), 1)
+
+	l.Cleanup(start.Add(11*time.Minute), 10*time.Minute)
+
+	if _, ok := l.buckets["ravi"]; ok {
+		t.Fatal("ravi should be removed")
+	}
+	if _, ok := l.buckets["priya"]; !ok {
+		t.Fatal("priya should still be there")
+	}
+}

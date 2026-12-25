@@ -37,3 +37,24 @@ func (l *Limiter) Allow(key string, now time.Time, cost float64) (bool, float64,
 
 	return b.Allow(now, cost)
 }
+
+// cleanup method removes idle buckets
+func (l *Limiter) Cleanup(now time.Time, maxIdle time.Duration) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	for key, b := range l.buckets {
+		if now.Sub(b.LastUsed()) > maxIdle {
+			delete(l.buckets, key)
+		}
+	}
+}
+
+// cleanup function caller
+func (l *Limiter) StartCleanup(every, maxIdle time.Duration) {
+	go func() {
+		for now := range time.Tick(every) {
+			l.Cleanup(now, maxIdle)
+		}
+	}()
+}
