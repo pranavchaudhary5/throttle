@@ -16,6 +16,6 @@ func main() {
 		w.Write([]byte("hello\n"))
 	})
 
-	http.Handle("/hello", throttle.Middleware(l, hello))
+	http.Handle("/hello", throttle.Middleware(l, nil, hello))
 	log.Fatal(http.ListenAndServe(":8008", nil))
 }

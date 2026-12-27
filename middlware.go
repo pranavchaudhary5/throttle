@@ -8,14 +8,23 @@ import (
 	"time"
 )
 
-func Middleware(rl RateLimiter, next http.Handler) http.Handler {
+// KeyFunc picks the key used to identify a client.
+type KeyFunc func(r *http.Request) string
+
+func Middleware(rl RateLimiter, keyFn KeyFunc, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ip, _, err := net.SplitHostPort(r.RemoteAddr)
-		if err != nil {
-			ip = r.RemoteAddr
+		var key string
+		if keyFn != nil {
+			key = keyFn(r)
 		}
 
-		allowed, remaining, retryAfter := rl.Allow(ip, time.Now(), 1)
+		if key != "" {
+			key = "custom:" + key
+		} else {
+			key = "ip:" + clientIP(r)
+		}
+
+		allowed, remaining, retryAfter := rl.Allow(key, time.Now(), 1)
 		w.Header().Set("X-RateLimit-Remaining", strconv.Itoa(int(remaining)))
 
 		if !allowed {
@@ -27,4 +36,12 @@ func Middleware(rl RateLimiter, next http.Handler) http.Handler {
 
 		next.ServeHTTP(w, r)
 	})
+}
+
+func clientIP(r *http.Request) string {
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return ip
 }
