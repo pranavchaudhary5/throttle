@@ -1,10 +1,18 @@
 package throttle
 
-import "time"
+import (
+	"context"
+	"time"
+)
 
-type RateLimiter interface {
-	Allow(key string, now time.Time, cost float64) (bool, float64, time.Duration)
+type Result struct {
+	Allowed    bool
+	Remaining  float64
+	RetryAfter time.Duration
 }
 
-// fails to compile if limiter stops matching the interface
+type RateLimiter interface {
+	Allow(ctx context.Context, key string, cost float64) (Result, error)
+}
+
 var _ RateLimiter = (*Limiter)(nil)

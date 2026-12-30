@@ -1,21 +1,30 @@
 package main
 
 import (
+	"flag"
 	"log"
 	"net/http"
-	"time"
 
 	"github.com/pranavchaudhary5/throttle"
+	"github.com/redis/go-redis/v9"
 )
 
 func main() {
-	l := throttle.NewLimiter(5, 1)
-	l.StartCleanup(time.Minute, 10*time.Minute)
+	// lets each copy use its own port, e.g. -port 8001
+	port := flag.String("port", "8008", "port to listen on")
+	flag.Parse()
+
+	// connect to Valkey/Redis on its default port
+	client := redis.NewClient(&redis.Options{Addr: "localhost:6379"})
+
+	// burst of 5, then 1 token every 10 seconds (slow, so it's easy to test)
+	l := throttle.NewRedisLimiter(client, 5, 0.1)
 
 	hello := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("hello\n"))
+		w.Write([]byte("hello from " + *port + "\n"))
 	})
 
+	// nil = identify clients by IP
 	http.Handle("/hello", throttle.Middleware(l, nil, hello))
-	log.Fatal(http.ListenAndServe(":8008", nil))
+	log.Fatal(http.ListenAndServe(":"+*port, nil))
 }

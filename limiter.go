@@ -1,6 +1,7 @@
 package throttle
 
 import (
+	"context"
 	"sync"
 	"time"
 
@@ -27,9 +28,15 @@ func NewLimiter(capacity, refillRate float64) *Limiter {
 	}
 }
 
-// algo
-func (l *Limiter) Allow(key string, now time.Time, cost float64) (bool, float64, time.Duration) {
-	// lock
+// Allow satisfies the RateLimiter interface.
+// The in-memory limiter never fails, so the error is always nil.
+func (l *Limiter) Allow(ctx context.Context, key string, cost float64) (Result, error) {
+	ok, remaining, retry := l.allowAt(key, time.Now(), cost)
+	return Result{Allowed: ok, Remaining: remaining, RetryAfter: retry}, nil
+}
+
+// algo (takes the time as input, so tests can fake it)
+func (l *Limiter) allowAt(key string, now time.Time, cost float64) (bool, float64, time.Duration) {
 	l.mu.Lock()
 	b, ok := l.buckets[key]
 	if !ok {

@@ -11,12 +11,12 @@ func TestKeysAreIndependent(t *testing.T) {
 	now := time.Now()
 	l := NewLimiter(1, 1)
 
-	l.Allow("ravi", now, 1) // uses Ravi's only token
+	l.allowAt("ravi", now, 1) // uses Ravi's only token
 
-	if ok, _, _ := l.Allow("ravi", now, 1); ok {
+	if ok, _, _ := l.allowAt("ravi", now, 1); ok {
 		t.Fatal("ravi should be rejected")
 	}
-	if ok, _, _ := l.Allow("priya", now, 1); !ok {
+	if ok, _, _ := l.allowAt("priya", now, 1); !ok {
 		t.Fatal("priya should be allowed")
 	}
 }
@@ -25,8 +25,8 @@ func TestCleanupRemovesIdleBuckets(t *testing.T) {
 	start := time.Now()
 	l := NewLimiter(5, 1)
 
-	l.Allow("ravi", start, 1)
-	l.Allow("priya", start.Add(9*time.Minute), 1)
+	l.allowAt("ravi", start, 1)
+	l.allowAt("priya", start.Add(9*time.Minute), 1)
 
 	l.Cleanup(start.Add(11*time.Minute), 10*time.Minute)
 
@@ -42,7 +42,7 @@ func TestNewKeyGetsFullBucket(t *testing.T) {
 	now := time.Now()
 	l := NewLimiter(5, 1)
 
-	ok, remaining, _ := l.Allow("ravi", now, 1)
+	ok, remaining, _ := l.allowAt("ravi", now, 1)
 	if !ok || remaining != 4 {
 		t.Fatalf("got ok=%v remaining=%v, want true and 4", ok, remaining)
 	}
@@ -59,7 +59,7 @@ func TestLimiterConcurrent(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if ok, _, _ := l.Allow("ravi", now, 1); ok {
+			if ok, _, _ := l.allowAt("ravi", now, 1); ok {
 				allowed.Add(1)
 			}
 		}()

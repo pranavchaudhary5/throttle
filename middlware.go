@@ -1,11 +1,11 @@
 package throttle
 
 import (
+	"log"
 	"math"
 	"net"
 	"net/http"
 	"strconv"
-	"time"
 )
 
 // KeyFunc picks the key used to identify a client.
@@ -24,11 +24,17 @@ func Middleware(rl RateLimiter, keyFn KeyFunc, next http.Handler) http.Handler {
 			key = "ip:" + clientIP(r)
 		}
 
-		allowed, remaining, retryAfter := rl.Allow(key, time.Now(), 1)
-		w.Header().Set("X-RateLimit-Remaining", strconv.Itoa(int(remaining)))
+		res, err := rl.Allow(r.Context(), key, 1)
+		if err != nil {
+			log.Println("rate limiter:", err)
+			next.ServeHTTP(w, r) // limiter is broken: let the request through
+			return
+		}
 
-		if !allowed {
-			seconds := int(math.Ceil(retryAfter.Seconds()))
+		w.Header().Set("X-RateLimit-Remaining", strconv.Itoa(int(res.Remaining)))
+
+		if !res.Allowed {
+			seconds := int(math.Ceil(res.RetryAfter.Seconds()))
 			w.Header().Set("Retry-After", strconv.Itoa(seconds))
 			http.Error(w, "too many requests", http.StatusTooManyRequests)
 			return
