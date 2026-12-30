@@ -1,3 +1,10 @@
+-- Token bucket, run inside Redis so that refill, check and spend happen as one
+-- step.
+--
+-- KEYS[1] = bucket key
+-- ARGV    = capacity, refill rate (tokens per second), cost
+-- Returns {allowed (1 or 0), tokens left, seconds to wait}; the last two are
+-- strings, because Redis would cut off the decimals of a number.
 local key = KEYS[1]
 local capacity = tonumber(ARGV[1])
 local rate = tonumber(ARGV[2])

@@ -1,3 +1,6 @@
+// Command demo is a small web app that limits its /hello route by client IP,
+// using Redis. Run several copies with different -port values to see them share
+// one limit.
 package main
 
 import (

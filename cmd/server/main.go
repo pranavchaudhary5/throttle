@@ -1,3 +1,8 @@
+// Command server runs throttle as a standalone HTTP service backed by Redis.
+//
+// Ask it with POST /allow?key=NAME. It replies with JSON holding allowed,
+// remaining and retry_after (seconds). It has no authentication, so keep it on a
+// private network.
 package main
 
 import (

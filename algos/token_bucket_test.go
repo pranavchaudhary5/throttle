@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Test 1: fresh bucket allows exactly capacity, then rejects
+// TestFreshBucketAllowsCapacityThenRejects checks the burst limit of a new bucket.
 func TestFreshBucketAllowsCapacityThenRejects(t *testing.T) {
 	start := time.Now()
 	b := New(5, 1, start)
@@ -25,7 +25,7 @@ func TestFreshBucketAllowsCapacityThenRejects(t *testing.T) {
 	}
 }
 
-// Test 2: after waiting 1/refillRate seconds, exactly one more is allowed
+// TestRefillAfterWaiting checks that one token returns after 1/refillRate seconds.
 func TestRefillAfterWaiting(t *testing.T) {
 	start := time.Now()
 	b := New(5, 1, start) // capacity 5, refill 1 token/sec
@@ -52,7 +52,7 @@ func TestRefillAfterWaiting(t *testing.T) {
 	}
 }
 
-// Test 3: idle time never pushes tokens above capacity
+// TestIdleTimeNeverExceedsCapacity checks that refills stop at capacity.
 func TestIdleTimeNeverExceedsCapacity(t *testing.T) {
 	start := time.Now()
 	b := New(5, 1, start)
@@ -76,7 +76,7 @@ func TestIdleTimeNeverExceedsCapacity(t *testing.T) {
 	}
 }
 
-// Test 4: 100 goroutines at once never allow more than capacity
+// TestConcurrentAllowNeverExceedsCapacity checks the lock under concurrent use.
 func TestConcurrentAllowNeverExceedsCapacity(t *testing.T) {
 	start := time.Now()
 	b := New(10, 1, start)
@@ -102,7 +102,7 @@ func TestConcurrentAllowNeverExceedsCapacity(t *testing.T) {
 	}
 }
 
-// Test 5: retryAfter is correct
+// TestRetryAfterIsCorrect checks that waiting for retryAfter is enough.
 func TestRetryAfterIsCorrect(t *testing.T) {
 	start := time.Now()
 	b := New(5, 2, start) // capacity 5, refill 2 tokens/sec

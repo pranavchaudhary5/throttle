@@ -7,6 +7,7 @@ import (
 	"time"
 )
 
+// TestKeysAreIndependent checks that one key running out does not affect another.
 func TestKeysAreIndependent(t *testing.T) {
 	now := time.Now()
 	l := NewLimiter(1, 1)
@@ -21,6 +22,7 @@ func TestKeysAreIndependent(t *testing.T) {
 	}
 }
 
+// TestCleanupRemovesIdleBuckets checks that only buckets idle too long are removed.
 func TestCleanupRemovesIdleBuckets(t *testing.T) {
 	start := time.Now()
 	l := NewLimiter(5, 1)
@@ -38,6 +40,7 @@ func TestCleanupRemovesIdleBuckets(t *testing.T) {
 	}
 }
 
+// TestNewKeyGetsFullBucket checks that a first request is made against a full bucket.
 func TestNewKeyGetsFullBucket(t *testing.T) {
 	now := time.Now()
 	l := NewLimiter(5, 1)
@@ -48,6 +51,7 @@ func TestNewKeyGetsFullBucket(t *testing.T) {
 	}
 }
 
+// TestLimiterConcurrent checks that concurrent requests never exceed capacity.
 func TestLimiterConcurrent(t *testing.T) {
 	now := time.Now()
 	l := NewLimiter(10, 1)

@@ -6,6 +6,7 @@ import (
 	"testing"
 )
 
+// TestMiddlewareLimitsByIP checks limiting by IP, ignoring the port.
 func TestMiddlewareLimitsByIP(t *testing.T) {
 	ok := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {})
 	h := Middleware(NewLimiter(1, 0.001), nil, ok) // 1 request, very slow refill
@@ -37,6 +38,7 @@ func TestMiddlewareLimitsByIP(t *testing.T) {
 	}
 }
 
+// TestMiddlewareCustomKey checks that each custom key has its own limit.
 func TestMiddlewareCustomKey(t *testing.T) {
 	ok := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {})
 	byAPIKey := func(r *http.Request) string { return r.Header.Get("X-API-Key") }

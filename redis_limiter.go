@@ -17,10 +17,13 @@ import (
 //go:embed token_bucket.lua
 var tokenBucketLua string
 
-// NewScript sends the script once, then calls it by its short ID.
+// tokenBucketScript is run by its hash, and sent in full only if Redis does not
+// have it yet.
 var tokenBucketScript = redis.NewScript(tokenBucketLua)
 
-// RedisLimiter keeps the buckets in Redis, so all app copies share them.
+// RedisLimiter is a token bucket limiter that keeps its buckets in Redis (or
+// Valkey), so all copies of an app share the same limits. Idle keys expire on
+// their own. Create one with NewRedisLimiter.
 type RedisLimiter struct {
 	client     *redis.Client
 	capacity   float64
@@ -34,7 +37,9 @@ type RedisLimiter struct {
 // Fails to compile if RedisLimiter stops matching the interface.
 var _ RateLimiter = (*RedisLimiter)(nil)
 
-// NewRedisLimiter creates a limiter that uses the given Redis connection.
+// NewRedisLimiter returns a RedisLimiter using client. Buckets hold capacity
+// tokens and refill at refillRate tokens per second. It panics if either is not
+// greater than 0.
 func NewRedisLimiter(client *redis.Client, capacity, refillRate float64) *RedisLimiter {
 	if capacity <= 0 || refillRate <= 0 {
 		panic("capacity and refillRate must be greater than 0")
@@ -42,7 +47,8 @@ func NewRedisLimiter(client *redis.Client, capacity, refillRate float64) *RedisL
 	return &RedisLimiter{client: client, capacity: capacity, refillRate: refillRate}
 }
 
-// Allow runs the Lua script for this key.
+// Allow spends cost tokens from the bucket for key. It implements RateLimiter.
+// The Redis call is given at most 100ms.
 func (l *RedisLimiter) Allow(ctx context.Context, key string, cost float64) (Result, error) {
 	// don't let a slow Redis hold up the request for long
 	ctx, cancel := context.WithTimeout(ctx, 100*time.Millisecond)
@@ -77,7 +83,8 @@ func (l *RedisLimiter) Allow(ctx context.Context, key string, cost float64) (Res
 	}, nil
 }
 
-// onError applies the FailClosed choice.
+// onError applies FailClosed: it either rejects the request or returns the
+// error so that the caller can let it through.
 func (l *RedisLimiter) onError(err error) (Result, error) {
 	if l.FailClosed {
 		log.Println("rate limiter, blocking request:", err)
