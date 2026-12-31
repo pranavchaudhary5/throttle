@@ -136,6 +136,20 @@ curl -X POST "localhost:9000/allow?key=ravi"
 - For `StartCleanup`, keep the idle time at least `capacity / rate` seconds, or clients get a fresh limit early.
 - A goroutine started by `StartCleanup` can't be stopped.
 
+## Benchmark
+
+Intel Core i5-1335U, Linux, Valkey on the same machine:
+
+| Limiter | Time per check | Allocations |
+|---|---|---|
+| In memory | 52 ns | 0 |
+| In memory, parallel on one key | 173 ns | 0 |
+| Redis/Valkey, sequential | 41 µs | 27 |
+
+A Redis server on another machine will be slower because of network latency.
+
+Run with `go test -run='^$' -bench=. -benchmem` (the Redis benchmark needs a server on `localhost:6379`).
+
 ## Tests
 
 ```bash
