@@ -1,5 +1,9 @@
 # throttle
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/pranavchaudhary5/throttle.svg)](https://pkg.go.dev/github.com/pranavchaudhary5/throttle)
+![License](https://img.shields.io/github/license/pranavchaudhary5/throttle)
+![Version](https://img.shields.io/github/v/tag/pranavchaudhary5/throttle)
+
 A token bucket rate limiter for Go. Use it as a library inside your app, or run it as a standalone HTTP service that any language can call.
 
 - In-memory limiter for a single copy of an app
