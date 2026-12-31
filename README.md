@@ -12,6 +12,20 @@ A token bucket rate limiter for Go. Use it as a library inside your app, or run 
 - `net/http` middleware with your own choice of key
 - Standalone server
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Client -->|HTTP request| App["Go application<br/>(throttle middleware)"]
+    Other["Any-language application"] -->|POST /allow| Server["throttle server"]
+
+    App --> Lim{"Limiter backend"}
+    Server --> Redis[("Redis / Valkey<br/>shared buckets")]
+
+    Lim -->|single instance| Mem[("In-memory buckets")]
+    Lim -->|multiple instances| Redis
+```
+
 ## How it works
 
 Each client gets a bucket of tokens. A request spends one token, and tokens come back at a steady rate. The **capacity** is the largest burst allowed, and the **refill rate** is the long-term requests per second.
