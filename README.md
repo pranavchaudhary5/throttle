@@ -1,5 +1,6 @@
 # throttle
 
+![Tests](https://github.com/pranavchaudhary5/throttle/actions/workflows/test.yml/badge.svg)
 [![Go Reference](https://pkg.go.dev/badge/github.com/pranavchaudhary5/throttle.svg)](https://pkg.go.dev/github.com/pranavchaudhary5/throttle)
 ![License](https://img.shields.io/github/license/pranavchaudhary5/throttle)
 ![Version](https://img.shields.io/github/v/tag/pranavchaudhary5/throttle)
